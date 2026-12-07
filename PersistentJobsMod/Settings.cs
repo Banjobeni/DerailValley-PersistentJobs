@@ -14,6 +14,9 @@ namespace PersistentJobsMod
         [Draw("Make shunting unload jobs end on loading tracks (L) (not recommended)")]
         public bool ShuntingUnloadEndsOnLTracks = false;
 
+        [Draw("Make shunting load jobs end on loading tracks (L)")]
+        public bool ShuntingLoadEndsOnLTracks = true;
+
         [Draw("Replace destination tracks if there is no space")]
         public bool DestinationTrackChange = true;
 

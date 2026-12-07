@@ -96,7 +96,7 @@ namespace PersistentJobsMod.HarmonyPatches.JobValidators {
                 {
                     Debug.LogWarning($"[PersistentJobsMod] could not find JobChainController for Job[{job.ID}]");
                 }
-                else if (job.jobType == JobType.ShuntingLoad)
+                else if (job.jobType == JobType.ShuntingLoad && Main.Settings.ShuntingLoadEndsOnLTracks)
                 {
                     // shunting load jobs don't need to reserve space
                     // their destination track task will be changed to the warehouse track
