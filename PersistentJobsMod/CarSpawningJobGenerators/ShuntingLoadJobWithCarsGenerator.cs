@@ -119,13 +119,14 @@ namespace PersistentJobsMod.CarSpawningJobGenerators {
 
             var cargoTypesPerTrainCar = cargoTypeLiveryCars.Select(clc => clc.CargoType).ToList();
 
-            var jobChainController = ShuntingLoadJobGenerator.GenerateJobChainController(
+            var jobChainController = ShuntingLoadJobGenerator.TryGenerateJobChainController(
                 startingStation,
                 carsPerStartingTrack,
                 startingStationWarehouseMachine,
                 destinationStation,
                 orderedTrainCars,
                 cargoTypesPerTrainCar,
+                random,
                 true);
 
             if (jobChainController == null) {

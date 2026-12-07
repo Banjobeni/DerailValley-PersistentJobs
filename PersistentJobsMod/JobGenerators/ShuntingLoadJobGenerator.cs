@@ -8,13 +8,14 @@ using UnityEngine;
 
 namespace PersistentJobsMod.JobGenerators {
     static class ShuntingLoadJobGenerator {
-        public static JobChainController GenerateJobChainController(
+        public static JobChainController TryGenerateJobChainController(
                 StationController startingStation,
                 List<CarsPerTrack> carsPerStartingTrack,
                 WarehouseMachine sourceWarehouseMachine,
                 StationController destinationStation,
                 List<TrainCar> trainCars,
                 List<CargoType> transportedCargoPerCar,
+                System.Random random,
                 bool forceCorrectCargoStateOnCars = false)
         {
             var transportedCarLiveries = trainCars.Select(tc => tc.carLivery).ToArray();
@@ -31,7 +32,28 @@ namespace PersistentJobsMod.JobGenerators {
                     ret = true;
                 }
             }
+
             if (ret) return null;
+
+            var destinationTrack = sourceWarehouseMachine.WarehouseTrack;
+
+            if (!Main.Settings.ShuntingLoadEndsOnLTracks)
+            {
+                var yto = YardTracksOrganizer.Instance;
+                var approxTrainLength = CarSpawner.Instance.GetTotalTrainCarsLength(trainCars.Select(tc => tc.logicCar).ToList(), true);
+                destinationTrack = TrackUtilities.GetRandomHavingSpaceOrLongEnoughTrackOrNull(yto, startingStation.logicStation.yard.TransferOutTracks, approxTrainLength, random);
+
+                if (destinationTrack == null)
+                {
+                    Debug.LogWarning($"[PersistentJobsMod] transport: Could not create ChainJob[{JobType.ShuntingLoad}]: {startingStation.logicStation.ID}. Could not find any TransferOutTrack in {startingStation.logicStation.ID} that is long enough!");
+                    return null;
+                }
+                if ((destinationTrack.ID.yardId != startingStation.stationInfo.YardID))
+                {
+                    Main._modEntry.Logger.Error($"Mismatch between track and station, this should not happen!");
+                    return null;
+                }
+            }
 
             Main._modEntry.Logger.Log($"load: attempting to generate {JobType.ShuntingLoad} job from {startingStation.logicStation.ID} to {destinationStation.logicStation.ID} for {trainCars.Count} cars");
 
@@ -53,6 +75,7 @@ namespace PersistentJobsMod.JobGenerators {
                 carsPerStartingTrack,
                 sourceWarehouseMachine,
                 destinationStation,
+                destinationTrack,
                 trainCars,
                 transportedCargoPerCar,
                 Enumerable.Repeat(1.0f, trainCars.Count).ToList(),
@@ -68,6 +91,7 @@ namespace PersistentJobsMod.JobGenerators {
                 List<CarsPerTrack> carsPerStartingTrack,
                 WarehouseMachine loadMachine,
                 StationController destinationStation,
+                Track destTrack,
                 List<TrainCar> orderedTrainCars,
                 List<CargoType> orderedCargoTypes,
                 List<float> orderedCargoAmounts,
@@ -108,7 +132,7 @@ namespace PersistentJobsMod.JobGenerators {
                 requiredLicenses
             );
             staticShuntingLoadJobDefinition.carsPerStartingTrack = carsPerStartingTrack;
-            staticShuntingLoadJobDefinition.destinationTrack = loadMachine.WarehouseTrack;
+            staticShuntingLoadJobDefinition.destinationTrack = destTrack;
             staticShuntingLoadJobDefinition.loadData = loadData;
             staticShuntingLoadJobDefinition.loadMachine = loadMachine;
             staticShuntingLoadJobDefinition.forceCorrectCargoStateOnCars = forceCorrectCargoStateOnCars;

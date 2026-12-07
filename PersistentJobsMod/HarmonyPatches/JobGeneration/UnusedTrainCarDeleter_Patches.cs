@@ -407,11 +407,15 @@ namespace PersistentJobsMod.HarmonyPatches.JobGeneration {
 
             var warehouseMachine = random.GetRandomElement(warehouseMachines);
 
-            var jobChainController = ShuntingLoadJobGenerator.GenerateJobChainController(sourceStation, carsPerStartingTrack, warehouseMachine, destinationStation, trainCars, cargoTypes);
+            var jobChainController = ShuntingLoadJobGenerator.TryGenerateJobChainController(sourceStation, carsPerStartingTrack, warehouseMachine, destinationStation, trainCars, cargoTypes, random);
 
-            FinalizeJobChainControllerAndGenerateFirstJob(jobChainController);
+            if (jobChainController != null)
+            {
+                FinalizeJobChainControllerAndGenerateFirstJob(jobChainController);
+                return jobChainController;
+            }
 
-            return jobChainController;
+            return null;
         }
 
         private static List<TrainCar> TryExtendTrainCarsWithNextTrainCarGroupForShuntingLoad(IReadOnlyList<TrainCar> currentTrainCars, OutgoingCargoGroup chosenCargoGroup, IReadOnlyList<TrainCar> nextTrainCars, IReadOnlyList<OutgoingCargoGroup> nextCargoGroups, int maxCarCount, double maxCarLength) {
